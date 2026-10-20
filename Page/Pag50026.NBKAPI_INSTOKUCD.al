@@ -208,7 +208,8 @@ page 50026 "NBKAPI_INSTOKUCD"
         else begin
             RecCustomer."Tax Liable" := false;
         end;
-        /*8/21/2026 Channing.Zhou Added based on FDD V1.7 Start*/
+        RecCustomer.Modify(true);
+        /*8/21/2026 Channing.Zhou Added based on FDD V1.9 Start*/
         RecDefDim.Reset();
         RecDefDim.Init();
         RecDefDim."Table ID" := DATABASE::Customer;
@@ -217,8 +218,7 @@ page 50026 "NBKAPI_INSTOKUCD"
         RecDefDim."Dimension Value Code" := 'ENDUSER';
         RecDefDim."Value Posting" := RecDefDim."Value Posting"::"Code Mandatory";
         RecDefDim."Parent Type" := RecDefDim."Parent Type"::Customer;
-        RecDefDim.Insert();
-        /*8/21/2025 Channing.Zhou Added based on FDD 1.7 End*/
-        RecCustomer.Modify(true);
+        RecDefDim.Insert(true);
+        /*8/21/2025 Channing.Zhou Added based on FDD 1.9 End*/
     end;
 }
