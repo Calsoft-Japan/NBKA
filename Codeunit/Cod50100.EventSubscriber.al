@@ -282,6 +282,7 @@ codeunit 50100 EventSubscriber
     local procedure OnAfterCopySalesHeaderDone(var ToSalesHeader: Record "Sales Header"; OldSalesHeader: Record "Sales Header"; FromSalesHeader: Record "Sales Header"; FromSalesShipmentHeader: Record "Sales Shipment Header"; FromSalesInvoiceHeader: Record "Sales Invoice Header"; FromReturnReceiptHeader: Record "Return Receipt Header"; FromSalesCrMemoHeader: Record "Sales Cr.Memo Header"; FromSalesHeaderArchive: Record "Sales Header Archive"; FromDocType: Enum "Sales Document Type From")
     var
         Paymentterms: Record "Payment Terms";
+        salesandrecievablesetup: Record "Sales & Receivables Setup";
     begin
         if (ToSalesHeader."Document Type" = ToSalesHeader."Document Type"::Order) or (ToSalesHeader."Document Type" = ToSalesHeader."Document Type"::Quote) then begin
             ToSalesHeader."Order Date" := Today;
@@ -290,6 +291,23 @@ codeunit 50100 EventSubscriber
             ToSalesHeader."Due Date" := CalcDate(Paymentterms."Due Date Calculation", Today);
             ToSalesHeader."Assigned User ID" := UserId;
         end;
+        salesandrecievablesetup.Get();
+        if (FromDocType = FromDocType::Quote) and (ToSalesHeader."Document Type" = ToSalesHeader."Document Type"::Quote) then begin
+            tosalesheader."Quote Valid Until Date" := CalcDate(salesandrecievablesetup."Quote Validity Calculation", Today());
+            tosalesheader."Shipment Date" := today;
+        end;
+        if (FromSalesHeader."Document Type" = FromSalesHeader."Document Type"::Quote) and (ToSalesHeader."Document Type" = ToSalesHeader."Document Type"::Order) then begin
+            tosalesheader."Quote No." := FromSalesHeader."No.";
+            tosalesheader."Quote Accepted Date" := today;
+        end;
+
+    end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Copy Document Mgt.", 'OnCopySalesDocUpdateHeaderOnBeforeUpdateCustLedgerEntry', '', false, false)]
+    local procedure OnCopySalesDocUpdateHeaderOnBeforeUpdateCustLedgerEntry(var ToSalesHeader: Record "Sales Header"; FromDocType: Option; FromDocNo: Code[20]; OldSalesHeader: Record "Sales Header")
+    begin
+        if (FromDocType = 0) and (ToSalesHeader."Document Type" = ToSalesHeader."Document Type"::Order) then
+            ToSalesHeader."Quote No." := FromDocNo;
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Sales Line", 'OnValidateNoOnCopyFromTempSalesLine', '', false, false)]
@@ -380,6 +398,22 @@ codeunit 50100 EventSubscriber
             exit;
 
         CheckQuoteNotExpired(FromSalesHeader);
+    end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Release Sales Document", OnAfterManualReleaseSalesDoc, '', false, false)]
+    local procedure OnAfterManualReleaseSalesDoc(var SalesHeader: Record "Sales Header"; PreviewMode: Boolean)
+    var
+        salesheaderrec: Record "Sales Header";
+    begin
+        if SalesHeader."Quote No." <> '' then begin
+            salesheaderrec.SetRange("Document Type", salesheaderrec."Document Type"::Quote);
+            salesheaderrec.SetRange("No.", SalesHeader."Quote No.");
+            if salesheaderrec.FindFirst() then begin
+                salesheaderrec."Quote Accepted" := true;
+                salesheaderrec."Quote Accepted Date" := Today();
+                salesheaderrec.Modify();
+            end
+        end;
     end;
 
     /// <summary>

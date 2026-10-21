@@ -15,10 +15,10 @@ reportextension 50000 CopySalesDocumentExt extends "Copy Sales Document"
                     UpdateEditableFields();
                 end;
             }
-            modify(IncludeHeader_Options)
-            {
-                Editable = IncludeHeaderEditable;
-            }
+            // modify(IncludeHeader_Options)
+            // {
+            //     Editable = IncludeHeaderEditable;
+            // }
 
             modify(RecalculateLines)
             {

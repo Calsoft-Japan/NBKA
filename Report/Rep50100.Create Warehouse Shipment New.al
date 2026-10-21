@@ -164,7 +164,8 @@ report 50100 "Create Warehouse Shipment New"
 
         if SalesHeader.WhseShipmentConflict(SalesHeader."Document Type", SalesHeader."No.", SalesHeader."Shipping Advice") then
             exit;
-
+        if not ECCheckShippingDate(SalesHeader) then
+            exit;
         if GetSourceDocOutbound.CheckSalesHeader(SalesHeader, false) then
             exit;
 
@@ -278,6 +279,30 @@ report 50100 "Create Warehouse Shipment New"
 
     end;
 
+
+    local procedure ECCheckShippingDate(SalesHeader: Record "Sales Header"): Boolean
+    var
+        SalesLine: Record "Sales Line";
+        EmptyDate: Date;
+    begin
+        if ToBeShippedBY = 0D then
+            exit(true);
+
+        SalesLine.Reset();
+        SalesLine.SetRange("Document Type", SalesHeader."Document Type");
+        SalesLine.SetRange("Document No.", SalesHeader."No.");
+        SalesLine.SetRange(Type, SalesLine.Type::Item);
+
+        if SalesLine.FindSet() then
+            repeat
+                if (SalesLine."Shipping Date" > ToBeShippedBY) or
+                   (SalesLine."Shipping Date" = EmptyDate)
+                then
+                    exit(false);
+            until SalesLine.Next() = 0;
+
+        exit(true);
+    end;
 
     local procedure CreateWarehouseShipmentForPurchaseReturnOrder()
     var
@@ -507,6 +532,12 @@ report 50100 "Create Warehouse Shipment New"
     begin
         WhseShipmentCreatePick.SetWhseShipmentLine(WhseShptLine, WhseShptHeader2);
         WhseShipmentCreatePick.SetHideValidationDialog(True);
+        WhseShipmentCreatePick.Initialize('',
+         Enum::"Whse. Activity Sorting Method"::None,
+        false,
+        true,                                  // Do Not Fill Qty. to Handle
+        false,                                 // Set Breakbulk Filter
+        false);
         WhseShipmentCreatePick.UseRequestPage(false);
         WhseShipmentCreatePick.RunModal();
         Clear(WhseShipmentCreatePick);

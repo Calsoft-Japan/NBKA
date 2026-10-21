@@ -268,6 +268,9 @@ report 50108 "Whse. - Shipment New"
                             if Country.Get(SalesHeader."Ship-to Country/Region Code") then
                                 ShipToAddress[8] := Country.Name;
                         SalesBoolean4 := true;
+                        Clear(ShippingAgent);
+                        Clear(ShippingAgentService);
+                        Clear(DshipPackageOptions);
                         if ShippingAgent.Get(SalesHeader."Shipping Agent Code") then;
                         if ShippingAgentService.Get(SalesHeader."Shipping Agent Code", SalesHeader."Shipping Agent Service Code") then;
                         if DshipPackageOptions.Get(SalesHeader."No.") then;

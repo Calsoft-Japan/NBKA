@@ -9,7 +9,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.0.20283.0</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-08-27T16:38:46.7981053Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-10-19T22:01:04.7090317Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -534,7 +534,7 @@
                                                   <Paragraph>
                                                     <TextRuns>
                                                       <TextRun>
-                                                        <Value>=First(Fields!ShippingAgent_Name.Value, "DataSet_Result")</Value>
+                                                        <Value>=Fields!ShippingAgent_Name.Value</Value>
                                                         <Style />
                                                       </TextRun>
                                                     </TextRuns>
@@ -585,7 +585,7 @@
                                                   <Paragraph>
                                                     <TextRuns>
                                                       <TextRun>
-                                                        <Value>=First(Fields!ShippingAgentService_code.Value, "DataSet_Result")</Value>
+                                                        <Value>=Fields!ShippingAgentService_code.Value</Value>
                                                         <Style />
                                                       </TextRun>
                                                     </TextRuns>
@@ -625,6 +625,7 @@
                                                   <PaddingBottom>2pt</PaddingBottom>
                                                 </Style>
                                               </Textbox>
+                                              <rd:Selected>true</rd:Selected>
                                             </CellContents>
                                           </TablixCell>
                                         </TablixCells>
@@ -1333,7 +1334,9 @@
 + Cstr(Fields!ShipToAddress8.Value) + Chr(177)
 + Cstr(Fields!SystemCreatedAt.Value)+ Chr(177)
 + Cstr(Fields!HeaderNo_WhseShptHeader.Value)+ Chr(177)
-+ Cstr(Fields!EncodedTxt.Value)
++ Cstr(Fields!EncodedTxt.Value)+ Chr(177)
++ Cstr(Fields!ShippingAgent_Name.Value)+ Chr(177)
++ Cstr(Fields!ShippingAgentService_code.Value)
 , 1)</Hidden>
                                                 </Visibility>
                                                 <Style>
@@ -1347,7 +1350,6 @@
                                                   <PaddingBottom>2pt</PaddingBottom>
                                                 </Style>
                                               </Textbox>
-                                              <rd:Selected>true</rd:Selected>
                                             </CellContents>
                                           </TablixCell>
                                         </TablixCells>
