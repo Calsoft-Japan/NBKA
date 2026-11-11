@@ -27,6 +27,10 @@ page 50121 "Sales Line Archive List New"
                 {
                     ApplicationArea = Basic, Suite;
                 }
+                field("Sell-to Customer Name"; Rec."Sell-to Customer Name")
+                {
+                    ApplicationArea = Basic, Suite;
+                }
                 field("Line No."; Rec."Line No.")
                 {
                     ApplicationArea = Basic, Suite;
@@ -77,6 +81,21 @@ page 50121 "Sales Line Archive List New"
                     ApplicationArea = Basic, Suite;
                     Visible = false;
                 }
+                field("Shipping Date"; Rec."Shipping Date")
+                {
+                    ApplicationArea = All;
+                }
+                field("Ship-to PO No."; Rec."Ship-to PO No.")
+                {
+                    ApplicationArea = All;
+
+                }
+                field("P/N"; Rec."P/N")
+                {
+                    ApplicationArea = All;
+
+                }
+
             }
         }
     }

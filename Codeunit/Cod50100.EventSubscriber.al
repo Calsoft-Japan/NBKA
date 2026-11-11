@@ -33,7 +33,7 @@ codeunit 50100 EventSubscriber
                     exit;
                 end;
             end else begin
-                if (ShippingDate = EmptyDate) or (SalesLine."Shipping Date" = EmptyDate) then begin
+                if (ShippingDate = EmptyDate) or (SalesLine."Shipping Date" = EmptyDate) or (SalesLine."Requested Delivery Date" > ShippingDate) or (SalesLine."Requested Delivery Date" = EmptyDate) then begin
                     IsHandled := true;
                     exit;
                 end;
@@ -416,6 +416,21 @@ codeunit 50100 EventSubscriber
         end;
     end;
 
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Sales-Quote to Order", OnBeforeModifySalesOrderHeader, '', false, false)]
+    local procedure OnBeforeModifySalesOrderHeader(var SalesOrderHeader: Record "Sales Header"; SalesQuoteHeader: Record "Sales Header")
+    var
+        salesorderheaderrec: Record "Sales Header";
+    begin
+        salesorderheader."Order Date" := Today();
+
+    end;
+
+    // [EventSubscriber(ObjectType::Codeunit, Codeunit::"Sales-Quote to Order", OnBeforeArchiveSalesQuote, '', false, false)]
+    // local procedure OnBeforeArchiveSalesQuote(var SalesQuoteHeader: Record "Sales Header"; var SalesOrderHeader: Record "Sales Header"; var IsHandled: Boolean)
+    // begin
+    //     salesquoteheader."Quote Accepted" := true;
+    //     salesquoteheader."Quote Accepted Date" := Today();
+    // end;
     /// <summary>
     /// The rule, as agreed with the client:
     ///   valid-to date BEFORE today            -> expired, show the error

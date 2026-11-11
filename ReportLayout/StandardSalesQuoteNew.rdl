@@ -9,7 +9,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.0.20283.0</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-10-07T20:14:00.3270137Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-11-11T17:56:48.2267485Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -113,7 +113,7 @@
                                                     </Style>
                                                   </TextRun>
                                                   <TextRun>
-                                                    <Value>Please note that applicable state and local sales taxes will be charged unless a valid resale or exemption certificate is provided prior to shipment.</Value>
+                                                    <Value>Please note that applicable state and local sales taxes will be charged unless a valid resale or exemption certificate is provided prior to shipment. Quoted lead times may vary based on availability when your order is placed.</Value>
                                                     <Style>
                                                       <FontStyle>Normal</FontStyle>
                                                       <FontFamily>Segoe UI</FontFamily>
@@ -933,7 +933,7 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                               <Paragraph>
                                                 <TextRuns>
                                                   <TextRun>
-                                                    <Value>=Fields!NBKProductNolbl.Value</Value>
+                                                    <Value>=Fields!NBKProductNolbl.Value &amp; vbCrLf &amp; Fields!CustomerProductNolbl.Value</Value>
                                                     <Style>
                                                       <FontFamily>Segoe UI</FontFamily>
                                                       <FontSize>8pt</FontSize>
@@ -950,23 +950,9 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                                 <Style>Solid</Style>
                                                 <Width>0.3pt</Width>
                                               </Border>
-                                              <TopBorder>
-                                                <Color>Black</Color>
-                                                <Style>Solid</Style>
-                                              </TopBorder>
                                               <BottomBorder>
-                                                <Color>Black</Color>
-                                                <Style>Solid</Style>
                                                 <Width>1pt</Width>
                                               </BottomBorder>
-                                              <LeftBorder>
-                                                <Color>Black</Color>
-                                                <Style>Solid</Style>
-                                              </LeftBorder>
-                                              <RightBorder>
-                                                <Color>Black</Color>
-                                                <Style>Solid</Style>
-                                              </RightBorder>
                                               <BackgroundColor>LightGrey</BackgroundColor>
                                               <VerticalAlign>Bottom</VerticalAlign>
                                               <PaddingLeft>2pt</PaddingLeft>
@@ -1309,7 +1295,7 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                               <Paragraph>
                                                 <TextRuns>
                                                   <TextRun>
-                                                    <Value>=Fields!Description_Line.Value</Value>
+                                                    <Value>=Fields!Description_Line.Value &amp; vbCrLf &amp; Fields!ItemReferenceNo_Line.Value</Value>
                                                     <Style>
                                                       <FontFamily>Segoe UI</FontFamily>
                                                       <FontSize>8pt</FontSize>
@@ -1742,7 +1728,7 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                   <Top>0.06495cm</Top>
                                   <Left>0cm</Left>
                                   <Height>0.6cm</Height>
-                                  <Width>6.08069cm</Width>
+                                  <Width>8.1377cm</Width>
                                   <Style>
                                     <Border>
                                       <Style>None</Style>
@@ -1981,7 +1967,7 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                   </Paragraphs>
                                   <rd:DefaultName>Textbox4</rd:DefaultName>
                                   <Top>0.35801cm</Top>
-                                  <Left>6.40909cm</Left>
+                                  <Left>8.31409cm</Left>
                                   <Height>1.24153cm</Height>
                                   <Width>3.37276cm</Width>
                                   <ZIndex>3</ZIndex>
@@ -2020,7 +2006,7 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                   </Paragraphs>
                                   <rd:DefaultName>Textbox4</rd:DefaultName>
                                   <Top>1.59954cm</Top>
-                                  <Left>6.40909cm</Left>
+                                  <Left>8.31409cm</Left>
                                   <Height>1.24153cm</Height>
                                   <Width>3.37276cm</Width>
                                   <ZIndex>4</ZIndex>
@@ -2043,7 +2029,7 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                       <TablixBody>
                                         <TablixColumns>
                                           <TablixColumn>
-                                            <Width>6.07597cm</Width>
+                                            <Width>8.13298cm</Width>
                                           </TablixColumn>
                                         </TablixColumns>
                                         <TablixRows>
@@ -2278,7 +2264,7 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                       <Top>0.03528cm</Top>
                                       <Left>0cm</Left>
                                       <Height>2.0172cm</Height>
-                                      <Width>6.07597cm</Width>
+                                      <Width>8.13298cm</Width>
                                       <Style>
                                         <Border>
                                           <Style>None</Style>
@@ -2290,7 +2276,7 @@ Also, we request you to ensure that no NBK products are used or sold, through an
                                   <Top>0.80606cm</Top>
                                   <Left>0.00472cm</Left>
                                   <Height>2.05248cm</Height>
-                                  <Width>6.07597cm</Width>
+                                  <Width>8.13298cm</Width>
                                   <ZIndex>5</ZIndex>
                                   <Style>
                                     <Border>
@@ -3795,6 +3781,9 @@ End Function
         </Field>
         <Field Name="ItemReferenceNo_Line">
           <DataField>ItemReferenceNo_Line</DataField>
+        </Field>
+        <Field Name="CustomerProductNolbl">
+          <DataField>CustomerProductNolbl</DataField>
         </Field>
         <Field Name="ItemReferenceNo_Line_Lbl">
           <DataField>ItemReferenceNo_Line_Lbl</DataField>

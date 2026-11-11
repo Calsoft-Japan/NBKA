@@ -520,6 +520,9 @@ report 50102 "Standard Sales - Quote New"
                 column(ItemReferenceNo_Line; "Item Reference No.")
                 {
                 }
+                column(CustomerProductNolbl; CustomerProductNolbl)
+                {
+                }
                 column(ItemReferenceNo_Line_Lbl; FieldCaption("Item Reference No."))
                 {
                 }
@@ -1250,6 +1253,7 @@ report 50102 "Standard Sales - Quote New"
         QuoteNoTxt: Text[100];
         QuoteDateTxt: Text[100];
         ValidToTxt: Text[100];
+        CustomerProductNolbl: Label 'Customer Product No.';
 
 
     protected var

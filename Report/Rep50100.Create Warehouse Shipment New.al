@@ -44,23 +44,64 @@ report 50100 "Create Warehouse Shipment New"
                 SingleInstance.SetWarehouseFillonInventory(fillInvavbOrd);
             end;
 
+            // trigger OnPostDataItem()
+            // Var
+            //     WareHouseShipHeaderRec: Record "Warehouse Shipment Header";
+            //     WarehouseShpReport: Report "Whse. - Shipment New";
+            // begin
+            //     CheckAndDeleteEmptyWhseShipHeaderorCreatePick();
+            //     If PrintPickList then
+            //         if Warehouseshpmts <> '' then begin
+            //             WareHouseShipHeaderRec.Reset();
+            //             WareHouseShipHeaderRec.SetFilter("No.", Warehouseshpmts);
+            //             If WareHouseShipHeaderRec.FindSet() then begin
+            //                 Clear(WarehouseShpReport);
+            //                 WarehouseShpReport.SetTableView(WareHouseShipHeaderRec);
+            //                 WarehouseShpReport.UseRequestPage(false);
+            //                 WarehouseShpReport.RunModal();
+            //             end;
+            //         end;
+            // end;
             trigger OnPostDataItem()
-            Var
+            var
                 WareHouseShipHeaderRec: Record "Warehouse Shipment Header";
                 WarehouseShpReport: Report "Whse. - Shipment New";
+                WarehouseShipHeaderRef: RecordRef;
+                TempBlob: Codeunit "Temp Blob";
+                OutStr: OutStream;
+                InStr: InStream;
+                FileName: Text;
             begin
                 CheckAndDeleteEmptyWhseShipHeaderorCreatePick();
-                If PrintPickList then
-                    if Warehouseshpmts <> '' then begin
-                        WareHouseShipHeaderRec.Reset();
-                        WareHouseShipHeaderRec.SetFilter("No.", Warehouseshpmts);
-                        If WareHouseShipHeaderRec.FindSet() then begin
-                            Clear(WarehouseShpReport);
-                            WarehouseShpReport.SetTableView(WareHouseShipHeaderRec);
-                            WarehouseShpReport.UseRequestPage(false);
-                            WarehouseShpReport.RunModal();
-                        end;
+
+                if PrintPickList and (Warehouseshpmts <> '') then begin
+                    WareHouseShipHeaderRec.Reset();
+                    WareHouseShipHeaderRec.SetFilter("No.", Warehouseshpmts);
+
+                    if WareHouseShipHeaderRec.FindSet() then begin
+                        WarehouseShipHeaderRef.GetTable(WareHouseShipHeaderRec);
+
+                        Clear(WarehouseShpReport);
+                        TempBlob.CreateOutStream(OutStr);
+
+                        WarehouseShpReport.SaveAs(
+                            '',
+                            ReportFormat::Pdf,
+                            OutStr,
+                            WarehouseShipHeaderRef);
+
+                        TempBlob.CreateInStream(InStr);
+
+                        FileName := 'WarehouseShipments.pdf';
+
+                        DownloadFromStream(
+                            InStr,
+                            '',
+                            '',
+                            '',
+                            FileName);
                     end;
+                end;
             end;
         }
     }
@@ -99,7 +140,6 @@ report 50100 "Create Warehouse Shipment New"
                     {
                         ApplicationArea = all;
                         Caption = 'Fill Inventory Available Orders ';
-                        visible = false;
                         //ToolTip = 'Specifies if the To Be Shipped By field in the warehouse document is create source document on the date.';
                     }
                     field(PrintPickList; PrintPickList)
@@ -483,17 +523,19 @@ report 50100 "Create Warehouse Shipment New"
                         exit(true);
 
                 end else begin
-                    Item.Reset();
-                    Item.SetRange("No.", SalesLine."No.");
-                    if Item.FindFirst() then begin
-                        Item.CalcFields(Inventory);
-                        Item.CalcFields("Qty. on Sales Order");
-                        ReservedQty := (Item.Inventory - Item."Qty. on Sales Order");
-                    end;
-
-                    if (SalesLine."Outstanding Qty. (Base)" <= (ReservedQty)) and
-                    SalesWarehouseMgt.CheckIfFromSalesLine2ShptLine(SalesLine, ReservedFromStock) then
-                        exit(true);
+                    if salesline."Requested Delivery Date" <= ToBeShippedBY then begin
+                        Item.Reset();
+                        Item.SetRange("No.", SalesLine."No.");
+                        if Item.FindFirst() then begin
+                            Item.CalcFields(Inventory);
+                            Item.CalcFields("Qty. on Sales Order");
+                            ReservedQty := (Item.Inventory - Item."Qty. on Sales Order");
+                        end;
+                        if (SalesLine."Outstanding Qty. (Base)" <= (ReservedQty)) and
+                        SalesWarehouseMgt.CheckIfFromSalesLine2ShptLine(SalesLine, ReservedFromStock) then
+                            exit(true);
+                    end else
+                        exit(false);
                 end;
             until SalesLine.Next() = 0;
         end else
