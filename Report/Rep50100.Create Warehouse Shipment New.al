@@ -468,6 +468,7 @@ report 50100 "Create Warehouse Shipment New"
         PostedPurchRcpt: Record "Purch. Rcpt. Header";
         PostedPurchRcptLine: Record "Purch. Rcpt. Line";
         DateFilter: Text;
+        InventoryAvailable: boolean;
     begin
         SalesLine.reset();
         SalesLine.setrange("Document Type", SalesHeader."Document Type");
@@ -529,9 +530,9 @@ report 50100 "Create Warehouse Shipment New"
                         if Item.FindFirst() then begin
                             Item.CalcFields(Inventory);
                             Item.CalcFields("Qty. on Sales Order");
-                            ReservedQty := (Item.Inventory - Item."Qty. on Sales Order");
+                            inventoryAvailable := item.Inventory >= item."Qty. on Sales Order";
                         end;
-                        if (SalesLine."Outstanding Qty. (Base)" <= (ReservedQty)) and
+                        if inventoryAvailable and
                         SalesWarehouseMgt.CheckIfFromSalesLine2ShptLine(SalesLine, ReservedFromStock) then
                             exit(true);
                     end else

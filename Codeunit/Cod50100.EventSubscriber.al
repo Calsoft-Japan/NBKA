@@ -22,6 +22,7 @@ codeunit 50100 EventSubscriber
         PostedPurchRcpt: Record "Purch. Rcpt. Header";
         PostedPurchRcptLine: Record "Purch. Rcpt. Line";
         FillOnInventory: Boolean;
+        InventoryAvailable: boolean;
     begin
         SingleInstance.GetWarehouseRequestDate(ShippingDate);
         SingleInstance.GetWarehouseFillonInventory(FillOnInventory);
@@ -61,6 +62,8 @@ codeunit 50100 EventSubscriber
                                     ReservedQty += ReservationEntry2."Quantity (Base)";
                             until ReservationEntry.Next() = 0;
                     end;
+                    if SalesLine."Outstanding Qty. (Base)" > (ReservedQty) then
+                        IsHandled := true;
                 end else begin
                     PostedPurchRcpt.Reset();
                     PostedPurchRcpt.SetRange("Order No.", SalesLine."Special Order Purchase No.");
@@ -74,6 +77,8 @@ codeunit 50100 EventSubscriber
                             ReservedQty += PostedPurchRcptLine.Quantity;
 
                         Until PostedPurchRcpt.Next() = 0;
+                    if SalesLine."Outstanding Qty. (Base)" > (ReservedQty) then
+                        IsHandled := true;
                 end;
             End else begin
                 Item.Reset();
@@ -81,12 +86,13 @@ codeunit 50100 EventSubscriber
                 if Item.FindFirst() then begin
                     Item.CalcFields(Inventory);
                     Item.CalcFields("Qty. on Sales Order");
-                    ReservedQty := (Item.Inventory - Item."Qty. on Sales Order");
+                    InventoryAvailable := Item.Inventory >= Item."Qty. on Sales Order";
                 end;
+                if not inventoryavailable then
+                    isHandled := true;
             end;
 
-            if SalesLine."Outstanding Qty. (Base)" > (ReservedQty) then
-                IsHandled := true;
+
         end;
     end;
 
