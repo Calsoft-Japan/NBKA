@@ -192,24 +192,40 @@ page 50026 "NBKAPI_INSTOKUCD"
         /*1/26/2025 Channing.Zhou Added based on FDD V1.4 Start*/
         RecCustomer.Validate("Customer Disc. Group", 'B2C');
         /*1/26/2025 Channing.Zhou Added based on FDD V1.4 End*/
+        /*12/16/2026 Channing.Zhou Modifed based on FDD V1.8 Start
+        Commented out the old logic of the customer tax liability
+        and set the the Tax Liable to Ture and Set the Tax Area Code to AVATAX*/
         /*1/26/2025 Channing.Zhou Added based on FDD V1.5 Start*/
-        RecCustomer.Validate("Combine Shipments", true);
+        /*RecCustomer.Validate("Combine Shipments", true);
         RecTaxArea.Reset();
         if RecTaxArea.Get(RecINSTOKUCD.TPOSTCODE) then begin
             RecCustomer.Validate("Tax Area Code", RecINSTOKUCD.TPOSTCODE);
-        end;
+        end;*/
         /*1/26/2025 Channing.Zhou Added based on FDD V1.5 End*/
+        /*12/16/2026 Channing.Zhou Modifed based on FDD V1.8 end
+        Commented out the old logic of the customer tax liability
+        and set the the Tax Liable to Ture and Set the Tax Area Code to AVATAX*/
         /*1/26/2025 Channing.Zhou Added based on FDD V1.6 Start*/
         RecCustomer.Validate("Tax Exemption No.", RecINSTOKUCD.RESELLER);
         /*1/26/2025 Channing.Zhou Added based on FDD 1.6 End*/
-        if (RecINSTOKUCD.TSTATE <> '') and (RecINSTOKUCD.RESELLER = '') and (RecCompanyInfo.FindFirst()) and (RecCompanyInfo.County = RecINSTOKUCD.TSTATE) then begin
+        /*12/16/2026 Channing.Zhou Modifed based on FDD V1.8 Start
+        Commented out the old logic of the customer tax liability
+        and set the the Tax Liable to Ture and Set the Tax Area Code to AVATAX*/
+        /*if (RecINSTOKUCD.TSTATE <> '') and (RecINSTOKUCD.RESELLER = '') and (RecCompanyInfo.FindFirst()) and (RecCompanyInfo.County = RecINSTOKUCD.TSTATE) then begin
             RecCustomer."Tax Liable" := true;
         end
         else begin
             RecCustomer."Tax Liable" := false;
+        end;*/
+        RecCustomer."Tax Liable" := true;
+        RecTaxArea.Reset();
+        if RecTaxArea.Get('AVATAX') then begin
+            RecCustomer.Validate("Tax Area Code", 'AVATAX');
         end;
+        /*12/16/2026 Channing.Zhou Modifed based on FDD V1.8 end
+        Commented out the old logic of the customer tax liability
+        and set the the Tax Liable to Ture and Set the Tax Area Code to AVATAX*/
         RecCustomer.Modify(true);
-        /*8/21/2026 Channing.Zhou Added based on FDD V1.9 Start*/
         RecDefDim.Reset();
         RecDefDim.Init();
         RecDefDim."Table ID" := DATABASE::Customer;

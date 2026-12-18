@@ -327,6 +327,7 @@ page 50029 "NBKAPI_INS"
         RecDSSet: Record "DSHIP Setup";
         RecDefDim: Record "Default Dimension";
         RecDimVal: Record "Dimension Value";
+        RecCustomer: Record Customer;
         PayAccNo: Text;
         LineNo: Integer;
         OldDSAVB: Enum "DSHIP Address Val. Behaviour";
@@ -370,14 +371,32 @@ page 50029 "NBKAPI_INS"
         RecSalesHeader.Validate("Shipping Advice", RecSalesHeader."Shipping Advice"::Complete); //Added since V1.3
         /*1/26/2025 Channing.Zhou Added based on FDD V1.9 Start*/
         RecSalesHeader.Validate("Combine Shipments", true);
-        RecTaxArea.Reset();
-        if RecTaxArea.Get(Rec.TPOSTCODE) then begin
-            RecSalesHeader.Validate("Tax Area Code", Rec.TPOSTCODE);
-        end;
+        /*12/18/2026 Channing.Zhou Commentted out based on the new version of FDD 2.0, the TaxAreaCode logic is changed start*/
+        //RecTaxArea.Reset();
+        //if RecTaxArea.Get(Rec.TPOSTCODE) then begin
+        //    RecSalesHeader.Validate("Tax Area Code", Rec.TPOSTCODE);
+        //end;
         /*1/26/2025 Channing.Zhou Added based on FDD V1.9 End*/
         /*1/26/2025 Channing.Zhou Added based on FDD V2.0 Start*/
-        RecSalesHeader.Validate("Tax Exemption No.", Rec.RESELLER);
+        //RecSalesHeader.Validate("Tax Exemption No.", Rec.RESELLER);
         /*1/26/2025 Channing.Zhou Added based on FDD V2.0 End*/
+        /*12/18/2026 Channing.Zhou Commentted out based on the new version of FDD 2.0, the TaxAreaCode logic is changed end*/
+        /*12/18/2026 Channing.Zhou Added based on the new version of FDD 2.0, 
+        add logic to get customer's Tax Liable and Tax Area Code and set to the Sales Header conditionly start*/
+        RecCustomer.Reset();
+        if RecCustomer.Get(Rec.TOKUCD) then begin
+            if RecCustomer."Tax Liable" then begin
+                RecSalesHeader.Validate("Tax Liable", RecCustomer."Tax Liable");
+            end;
+            if RecCustomer."Tax Area Code" = 'AVATAX' then begin
+                RecTaxArea.Reset();
+                if RecTaxArea.Get(RecCustomer."Tax Area Code") then begin
+                    RecSalesHeader.Validate("Tax Area Code", RecCustomer."Tax Area Code");
+                end;
+            end;
+        end;
+        /*12/18/2026 Channing.Zhou Added based on the new version of FDD 2.0,
+        add logic to get customer's Tax Liable and Tax Area Code and set to the Sales Header conditionly end*/
         /*8/21/2026 Channing.Zhou Added based on FDD V2.1 Start*/
         RecDefDim.Reset();
         RecDefDim.SetRange("Table ID", DATABASE::Customer);
