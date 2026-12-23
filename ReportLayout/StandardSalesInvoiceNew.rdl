@@ -9,7 +9,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.0.20283.0</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-10-14T21:15:21.6701446Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-14T15:36:07.7343805Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -1993,7 +1993,7 @@
                                               <Paragraph>
                                                 <TextRuns>
                                                   <TextRun>
-                                                    <Value>=IIf(Fields!PaymentTermsCode.Value = "ADVANCE", 0, Last(Fields!TotalAmountIncludingVAT.Value))</Value>
+                                                    <Value>=IIf(Fields!PaymentTermsCode.Value = "ADVANCE", 0, Last(Fields!RemainingAmount.Value))</Value>
                                                     <Style>
                                                       <FontFamily>Segoe UI</FontFamily>
                                                       <Format>#,0.00;(#,0.00)</Format>
